@@ -1,0 +1,47 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Notifications</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+        }
+
+        #list li {
+            background: #f2f2f2;
+            margin: 5px 0;
+            padding: 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>🔔 Live Notifications</h2>
+
+    <ul id="list"></ul>
+
+    <script src="https://cdn.jsdelivr.net/npm/@microsoft/signalr@7.0.5/dist/browser/signalr.min.js"></script>
+
+    <script>
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("https://localhost:7274/notificationHub")
+            .withAutomaticReconnect()
+            .build();
+        connection.on("ReceiveNotification", function (message) {
+            const li = document.createElement("li");
+            li.innerText = message;
+
+            document.getElementById("list").appendChild(li);
+        });
+
+        connection.start()
+            .then(() => console.log("SignalR Connected"))
+            .catch(err => console.error(err));
+    </script>
+
+</body>
+</html>
